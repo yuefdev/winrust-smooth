@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" width="1600" height="840" font-family="Segoe UI, Arial, sans-serif">
+  <title>WinRust + Smooth</title>
+  <desc>One floating taskbar with a folder, a terminal and a clock over a blue and mint desktop.</desc>
+  <defs>
+    <radialGradient id="night" cx=".56" cy=".93" r=".92"><stop stop-color="#203ea7"/><stop offset=".53" stop-color="#102759"/><stop offset="1" stop-color="#080e1b"/></radialGradient>
+    <linearGradient id="sky" x2="1" y2=".18"><stop stop-color="#0d205b"/><stop offset=".48" stop-color="#446afa"/><stop offset=".82" stop-color="#59e6d4"/><stop offset="1" stop-color="#c8fef8"/></linearGradient>
+    <linearGradient id="sea" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#5878fc"/><stop offset=".48" stop-color="#18389c"/><stop offset="1" stop-color="#090f25"/></linearGradient>
+    <linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#222f51"/><stop offset="1" stop-color="#091222"/></linearGradient>
+    <linearGradient id="edge" x2=".2" y2="1"><stop stop-color="#d8f9ff" stop-opacity=".65"/><stop offset="1" stop-color="#acc2fd" stop-opacity=".2"/></linearGradient>
+    <pattern id="dots" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.5" fill="#c0e0ff" opacity=".12"/></pattern>
+    <filter id="shadow" x="-50%" width="200%" y="-100%" height="350%"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect width="1600" height="840" fill="url(#night)"/>
+  <rect width="1600" height="840" fill="url(#dots)"/>
+  <g text-anchor="middle">
+    <g transform="translate(571 106)" stroke="#74f1d1" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="-28" width="48" height="38" rx="8"/><path d="m12 -17 8 8-8 8m14 0h9"/>
+    </g>
+    <text x="838" y="106" font-size="26" font-weight="600" letter-spacing="5" fill="#b4d1e8">POWERSHELL  /  WIN 11</text>
+    <text x="800" y="290" font-size="139" letter-spacing="-7" font-weight="700" fill="#f6f9ff">WinRust <tspan fill="#71f1d0">+</tspan> Smooth</text>
+    <text x="800" y="377" font-size="49" letter-spacing="-1" fill="#cbd9f9">WinRust desktop. Smooth taskbar.</text>
+  </g>
+  <path d="M-20 439C520 910 999 647 1620 340V850H-20Z" fill="url(#sky)"/>
+  <path d="M-20 403C423 806 991 750 1620 351" fill="none" stroke="#7efadb" stroke-opacity=".32" stroke-width="2"/>
+  <path d="M-20 494C497 750 1020 476 1620 451V850H-20Z" fill="url(#sea)" stroke="#abd5fe" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M-20 673C520 209 1000 940 1620 575V850H-20Z" fill="url(#sky)" opacity=".85"/>
+  <path d="M-20 748C530 283 860 1060 1620 597V850H-20Z" fill="url(#sea)"/>
+  <path d="M-20 767C487 323 953 1077 1620 602V850H-20Z" fill="#091432" opacity=".72"/>
+  <g transform="translate(284 571)">
+    <rect x="-8" y="30" width="1048" height="140" rx="70" fill="#02091a" filter="url(#shadow)" opacity=".8"/>
+    <g fill="url(#glass)" stroke="url(#edge)" stroke-width="2">
+      <rect width="226" height="136" rx="68"/><rect x="240" width="538" height="136" rx="68"/><rect x="792" width="240" height="136" rx="68"/>
+    </g>
+    <g transform="translate(70 68)" fill="none" stroke-width="9">
+      <circle r="31" stroke="#36476b"/><circle r="31" stroke="#77f3d7" stroke-dasharray="124 200" transform="rotate(-90)" stroke-linecap="round"/>
+    </g>
+    <text x="122" y="81" fill="#eef6ff" font-size="37" font-weight="600">64%</text>
+    <g transform="translate(287 42)">
+      <path d="M0 2Q0-4 7-4H26L37 6H63Q70 6 70 14V48H0Z" fill="#ffb339"/><rect y="13" width="70" height="42" rx="6" fill="#ffda77"/>
+      <rect x="99" y="-3" width="67" height="60" rx="12" fill="#070d1b" stroke="#8cafe9" stroke-width="3"/>
+      <path d="m114 14 13 13-13 13m20-1h16" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="226" cy="27" r="34" fill="#56e2c8"/><path d="m206 34 13-14 13 12 14-15" stroke="#082645" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="290" y="-4" width="64" height="62" rx="17" fill="#809cff"/><path d="M314 12V43L339 27Z" fill="white"/>
+      <path d="M411-4H441Q452-4 452 7V36Q452 47 441 47H425L404 60 409 47Q392 46 392 35V7Q392-4 404-4Z" fill="#d9c7ff"/>
+      <path d="M307 80h30M119 80h27" stroke="#a2c7ff" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(856 80)" stroke="#77f3d7" fill="none" stroke-width="6" stroke-linecap="round">
+      <path d="M-24-23Q0-45 24-23M-15-12Q0-26 15-12M-5-2Q0-7 5-2"/>
+    </g>
+    <text x="902" y="82" fill="#fafcff" font-size="39" font-weight="600">11:24</text>
+  </g>
+  <text x="800" y="793" text-anchor="middle" font-size="27" letter-spacing="1" font-weight="600" fill="#cee5ff">github.com/yuefdev/winrust-smooth</text>
+</svg>

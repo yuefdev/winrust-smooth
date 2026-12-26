@@ -1,0 +1,10 @@
+*.exe
+*.log
+*.xml
+*.toml
+*.json
+*.zip
+.env*
+.vscode/
+Thumbs.db
+Desktop.ini
