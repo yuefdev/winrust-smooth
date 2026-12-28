@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Checks Smooth and the two WinRust taskbar logon tasks for the current user.
+Check startup, switch to the WinRust desktop with Smooth, or restore saved settings.
 .EXAMPLE
 .\WinRust-Smooth.ps1
 .EXAMPLE
@@ -14,43 +14,63 @@ param([ValidateSet('Check','UseSmooth','Restore')][string]$Mode = 'Check')
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Taskbar.ps1')
-
-$backup = Join-Path $env:LOCALAPPDATA 'winrust-smooth-v1.json'
+$backup = Join-Path $env:LOCALAPPDATA 'winrust-smooth-v2.json'
+$legacy = Join-Path $env:LOCALAPPDATA 'winrust-smooth-v1.json'
+$hasBackup = Test-Path -LiteralPath $backup -PathType Leaf
+$hasLegacy = Test-Path -LiteralPath $legacy -PathType Leaf
 $current = Get-BarTasks
-$ready = Get-SmoothReadiness
+$desired = Get-SmoothTarget $current
+$changes = @(Get-BarChanges $current $desired)
+$config = Join-Path $env:LOCALAPPDATA 'Smooth\config.toml'
+$lines = if (Test-Path -LiteralPath $config -PathType Leaf) { Get-Content -LiteralPath $config -Encoding UTF8 }
+$flags = Get-SmoothFlags $lines
+$installed = Test-Path -LiteralPath $barSpecs[$smoothTask].Exe -PathType Leaf
+$desktopOK = $current['rs-overlay'] -is [string] -or (Test-Path -LiteralPath $barSpecs[$desktopTask].Exe -PathType Leaf)
+$ready = $installed -and $desktopOK -and $flags.Replace -and $flags.Bottom
 [pscustomobject]@{
-    SmoothStartsAtLogon = $ready.Startup
-    ReplacesTaskbar     = $ready.Replace
-    BottomEdge          = $ready.Bottom
-    TopbarEnabled       = $current.topbar
-    ReShellEnabled      = $current.reshell
-    BackupAvailable     = Test-Path -LiteralPath $backup -PathType Leaf
+    ReadyForNextLogon    = $ready -and !$changes.Count
+    SmoothInstalled      = $installed
+    ReplacesTaskbar      = $flags.Replace
+    BottomEdge           = $flags.Bottom
+    TopbarEnabled        = $current.topbar
+    ReShellEnabled       = $current.reshell
+    OverlayEnabled       = $current['rs-overlay']
+    DesktopOnlyTask      = $current[$desktopTask]
+    SmoothTask           = $current[$smoothTask]
+    SmoothRunEntry       = $current.SmoothRun
+    BackupAvailable      = $hasBackup -or $hasLegacy
 }
-
 if ($Mode -eq 'Check') { return }
-if ($Mode -eq 'UseSmooth') {
-    if (!$ready.Startup -or !$ready.Replace -or !$ready.Bottom) {
-        throw 'Check Smooth startup, replacement and bottom placement. See README for the supported install layout.'
+
+$old = $null
+$saved = $null
+if ($hasLegacy) { $old = Read-BarBackup $legacy -Legacy }
+if ($hasBackup) {
+    $saved = Read-BarBackup $backup
+    if (($saved['rs-overlay'] -is [bool]) -ne ($current['rs-overlay'] -is [bool])) {
+        throw 'The WinRust overlay installation changed. Review the saved configuration before proceeding.'
     }
-    if (!$current.reshell -and !$current.topbar) {
-        Write-Host 'Both logon tasks are already disabled. Nothing changed.'
-        return
-    }
-    if (Test-Path -LiteralPath $backup) {
-        throw 'A backup already exists. Run Restore before applying again.'
-    }
-    $target = @{reshell = $false; topbar = $false}
-} else {
-    $target = Read-BarBackup $backup
 }
-if (!$PSCmdlet.ShouldProcess('WinRust logon tasks and local backup', "$Mode (reshell=$($target.reshell), topbar=$($target.topbar))")) { return }
+if ($Mode -eq 'UseSmooth') {
+    if (!$ready) { throw 'Check installed executables, taskbar replacement and bottom placement. See README.' }
+    if (!$changes.Count) { Write-Host 'Already configured. Nothing changed.'; return }
+    $target = $desired
+} else {
+    $target = Get-BarRestoreTarget $current $saved $old
+}
+$plan = foreach ($field in (Get-BarChanges $current $target)) {
+    "$field=$($target[$field])"
+}
+if (!$PSCmdlet.ShouldProcess("Current account startup and backup", "$Mode ($($plan -join ', '))")) { return }
+
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (!([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Open PowerShell as administrator using the same Windows account.'
 }
-if ($Mode -eq 'UseSmooth') {
-    Save-BarBackup $backup $current
-}
+if ($Mode -eq 'UseSmooth' -and !$hasBackup) { Save-BarBackup $backup $current }
 Set-BarTasks $current $target
-if ($Mode -eq 'Restore') { Remove-Item -LiteralPath $backup -ErrorAction Stop }
-Write-Host 'Saved and checked. Sign out and back in when ready. Running apps were left alone.'
+if ($Mode -eq 'Restore') {
+    if ($hasBackup) { Remove-Item -LiteralPath $backup -ErrorAction Stop }
+    if ($hasLegacy) { Remove-Item -LiteralPath $legacy -ErrorAction Stop }
+}
+Write-Host 'Startup settings verified. Sign out and back in when ready. Running apps were left alone.'

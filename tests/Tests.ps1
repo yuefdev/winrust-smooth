@@ -32,35 +32,4 @@ $flags = Get-SmoothFlags @('[general]', '# replace_taskbar = true', '[bar]', 're
 Assert-True (!$flags.Replace -and !$flags.Bottom) 'ignore comments and wrong sections'
 $flags = Get-SmoothFlags @('[general]','replace_taskbar = true','replace_taskbar = false')
 Assert-True (!$flags.Replace -and !$flags.Bottom) 'reject duplicate and missing options'
-
-$script:state = @{reshell=$true; topbar=$false}
-$script:failOnce = $false
-$script:skipOnce = $false
-function Get-BarTasks { return $script:state.Clone() }
-function Set-BarFlag([string]$Name, [bool]$Enabled) {
-    if ($script:failOnce -and $Name -eq 'topbar') { $script:failOnce = $false; throw 'simulated failure' }
-    if ($script:skipOnce) { $script:skipOnce = $false; return }
-    $script:state[$Name] = $Enabled
-}
-$off = @{reshell=$false; topbar=$false}
-$file = Join-Path ([IO.Path]::GetTempPath()) ("winrust-test-" + [guid]::NewGuid() + '.json')
-try {
-    Assert-Throws { Read-BarBackup $file } 'no guessed defaults'
-    Save-BarBackup $file (Get-BarTasks)
-    Assert-Throws { Save-BarBackup $file $off } 'never overwrite backup'
-    Set-BarTasks (Get-BarTasks) $off
-    Assert-True (!$script:state.topbar -and !$script:state.reshell) 'disable both'
-    Set-BarTasks (Get-BarTasks) (Read-BarBackup $file)
-    Assert-True (!$script:state.topbar -and $script:state.reshell) 'restore mixed state'
-    [IO.File]::WriteAllText($file, '{"topbar":"false","reshell":true}')
-    Assert-Throws { Read-BarBackup $file } 'reject non-boolean backup'
-    $script:state.topbar = $true
-    $script:failOnce = $true
-    Assert-Throws { Set-BarTasks (Get-BarTasks) $off } 'surface second task error'
-    Assert-True ($script:state.topbar -and $script:state.reshell) 'roll back first task'
-    $script:skipOnce = $true
-    Assert-Throws { Set-BarTasks (Get-BarTasks) $off } 'detect silent failure'
-    Assert-True ($script:state.topbar -and $script:state.reshell) 'roll back after verification'
-} finally {
-    if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
-}
+. (Join-Path $PSScriptRoot 'Startup.ps1')
